@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07070f">
+    <title>GameLoop</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="/css/estilos.css">
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+
+<!-- ============ ACCESO: LOGIN Y REGISTRO ============ -->
+<section id="auth" class="auth" hidden>
+    <div class="auth-tarjeta">
+        <img class="auth-logo" src="/img/logotipo.png" alt="Logotipo de GameLoop">
+        <h1 class="auth-titulo">GameLoop</h1>
+        <p class="auth-sub">La comunidad de videojuegos</p>
+
+        <div class="tabs" role="tablist">
+            <button class="tab activa" data-tab="login" role="tab">Entrar</button>
+            <button class="tab" data-tab="registro" role="tab">Crear cuenta</button>
+        </div>
+
+        <form id="form-login" class="form" novalidate>
+            <label>Usuario o correo
+                <input name="usuario" autocomplete="username" required>
+                <small class="error" data-error="usuario"></small>
+            </label>
+            <label>Contraseña
+                <input name="password" type="password" autocomplete="current-password" required>
+                <small class="error" data-error="password"></small>
+            </label>
+            <p class="error error-general" data-error="general"></p>
+            <button class="btn btn-principal" type="submit">Entrar</button>
+        </form>
+
+        <form id="form-registro" class="form" novalidate hidden>
+            <label>Nombre de usuario
+                <input name="username" autocomplete="username" required>
+                <small class="error" data-error="username"></small>
+            </label>
+            <label>Correo electrónico
+                <input name="email" type="email" autocomplete="email" required>
+                <small class="error" data-error="email"></small>
+            </label>
+            <label>Contraseña
+                <input name="password" type="password" autocomplete="new-password" required>
+                <small class="error" data-error="password"></small>
+            </label>
+            <label>Repite la contraseña
+                <input name="password2" type="password" autocomplete="new-password" required>
+                <small class="error" data-error="password2"></small>
+            </label>
+            <p class="error error-general" data-error="general"></p>
+            <button class="btn btn-principal" type="submit">Crear cuenta</button>
+        </form>
+    </div>
+</section>
+
+<!-- ============ APLICACIÓN ============ -->
+<div id="app" hidden>
+    <header class="cabecera">
+        <a class="logo" href="/" data-action="inicio">
+            <img src="/img/logotipo.png" alt="">
+            <span>GameLoop</span>
+        </a>
+        <div class="cabecera-usuario">
+            <span id="yo-avatar"></span>
+            <strong id="yo-nombre"></strong>
+            <button class="btn btn-suave" data-action="salir">Salir</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <!-- IZQUIERDA: grupos y temas -->
+        <aside class="columna col-izq" aria-label="Grupos y temas">
+            <section class="tarjeta">
+                <h2>Navegar</h2>
+                <ul class="lista-nav">
+                    <li><button class="nav-item" data-action="filtro" data-scope="todas">🌐 Todas las noticias</button></li>
+                    <li><button class="nav-item" data-action="filtro" data-scope="mis_grupos">⭐ Solo mis grupos</button></li>
+                </ul>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Mis grupos</h2>
+                <ul id="mis-grupos" class="lista-nav"></ul>
+                <form id="form-grupo" class="form-linea">
+                    <input name="nombre" placeholder="Nuevo grupo…" maxlength="100" aria-label="Nombre del nuevo grupo">
+                    <button class="btn btn-suave" type="submit" title="Crear grupo">＋</button>
+                </form>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Explorar grupos</h2>
+                <ul id="otros-grupos" class="lista-nav"></ul>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Temas</h2>
+                <div id="temas" class="chips"></div>
+            </section>
+        </aside>
+
+        <!-- CENTRO: noticias -->
+        <main class="columna col-centro">
+            <section class="tarjeta">
+                <form id="form-noticia" class="form" novalidate>
+                    <h2>¿Qué novedades hay?</h2>
+                    <input name="titulo" placeholder="Título de la noticia" maxlength="200" required>
+                    <small class="error" data-error="titulo"></small>
+                    <textarea name="contenido" rows="3" placeholder="Cuéntaselo a la comunidad…" maxlength="3000" required></textarea>
+                    <small class="error" data-error="contenido"></small>
+                    <input name="imagen" type="url" placeholder="URL de una imagen (opcional)" maxlength="500">
+                    <small class="error" data-error="imagen"></small>
+                    <div class="fila">
+                        <select name="grupo" aria-label="Grupo"></select>
+                        <select name="juego" aria-label="Tema"></select>
+                    </div>
+                    <small class="error" data-error="grupo"></small>
+
+                    <fieldset class="redes">
+                        <legend>Publicar también en</legend>
+                        <div id="redes-opciones"></div>
+                    </fieldset>
+                    <p class="error error-general" data-error="general"></p>
+                    <div class="fila fila-fin">
+                        <button class="btn btn-principal" type="submit">Publicar noticia</button>
+                    </div>
+                </form>
+            </section>
+
+            <div id="barra-filtro" class="barra-filtro" hidden></div>
+            <div id="feed"></div>
+            <div class="centrado"><button id="mas" class="btn btn-suave" data-action="mas" hidden>Cargar más noticias</button></div>
+        </main>
+
+        <!-- DERECHA: amigos -->
+        <aside class="columna col-der" aria-label="Amigos">
+            <section id="tarjeta-solicitudes" class="tarjeta" hidden>
+                <h2>Solicitudes de amistad</h2>
+                <ul id="solicitudes" class="lista-amigos"></ul>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Conectados <span id="n-conectados" class="contador">0</span></h2>
+                <ul id="amigos-conectados" class="lista-amigos"></ul>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Desconectados</h2>
+                <ul id="amigos-desconectados" class="lista-amigos"></ul>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Añadir amigos</h2>
+                <input id="buscar-usuarios" type="search" placeholder="Buscar usuarios…" autocomplete="off" aria-label="Buscar usuarios">
+                <ul id="resultados-usuarios" class="lista-amigos"></ul>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<div id="avisos" class="avisos" aria-live="polite"></div>
+</body>
+</html>
