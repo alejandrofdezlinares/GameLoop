@@ -1,0 +1,60 @@
+name: gameloop
+
+services:
+  # 1) FRONT: HTML/CSS/JS servidos con nginx
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    networks: [red_front]
+
+  # 2) BACK + BASE DE DATOS: Django (API) con SQLite guardada en el volumen db_data
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-cambia-esta-clave}
+      DJANGO_DEBUG: "0"
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      SQLITE_PATH: /data/db.sqlite3
+      SEED_DEMO: ${SEED_DEMO:-1}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+      SOCIAL_DRY_RUN: ${SOCIAL_DRY_RUN:-1}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      MASTODON_URL: ${MASTODON_URL:-}
+      MASTODON_TOKEN: ${MASTODON_TOKEN:-}
+      BLUESKY_HANDLE: ${BLUESKY_HANDLE:-}
+      BLUESKY_APP_PASSWORD: ${BLUESKY_APP_PASSWORD:-}
+    volumes:
+      - db_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/salud/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [red_back]
+
+  # 3) GATEWAY (en medio): nginx que enruta / -> frontend y /api/ -> backend
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-8080}:80"
+    depends_on:
+      frontend:
+        condition: service_started
+      backend:
+        condition: service_healthy
+    networks: [red_front, red_back]
+
+# El front y el back están en redes distintas: solo el gateway llega a los dos.
+networks:
+  red_front:
+  red_back:
+
+volumes:
+  db_data:
